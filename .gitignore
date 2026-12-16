@@ -1,0 +1,20 @@
+# Environnements virtuels
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Variables et secrets
+.env
+
+# Bases de données locales
+*.db
+
+# IDE
+.vscode/
+.idea/
+
+# Pytest
+.pytest_cache/

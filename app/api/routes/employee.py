@@ -1,0 +1,67 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.schemas.employee import (
+    EmployeeCreate,
+    EmployeeUpdate,
+    EmployeeResponse,
+)
+from app.services import employee_service
+
+
+router = APIRouter(prefix="/employees", tags=["Employees"])
+
+
+@router.post("/", response_model=EmployeeResponse, status_code=201)
+def create_employee(
+    employee_data: EmployeeCreate,
+    db: Session = Depends(get_db),
+):
+    try:
+        return employee_service.create_employee(db, employee_data)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+
+@router.get("/", response_model=list[EmployeeResponse])
+def get_employees(db: Session = Depends(get_db)):
+    return employee_service.get_employees(db)
+
+
+@router.get("/{employee_id}", response_model=EmployeeResponse)
+def get_employee(
+    employee_id: int,
+    db: Session = Depends(get_db),
+):
+    try:
+        return employee_service.get_employee(db, employee_id)
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+
+
+@router.patch("/{employee_id}", response_model=EmployeeResponse)
+def update_employee(
+    employee_id: int,
+    employee_data: EmployeeUpdate,
+    db: Session = Depends(get_db),
+):
+    try:
+        return employee_service.update_employee(
+            db, employee_id, employee_data
+        )
+    except ValueError as error:
+        message = str(error)
+        code = 404 if message == "Employé introuvable" else 409
+        raise HTTPException(status_code=code, detail=message)
+
+
+@router.delete("/{employee_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_employee(
+    employee_id: int,
+    db: Session = Depends(get_db),
+):
+    try:
+        employee_service.delete_employee(db, employee_id)
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error))

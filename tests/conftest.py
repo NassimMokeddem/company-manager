@@ -1,3 +1,4 @@
+
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -43,31 +44,81 @@ def client():
 
 @pytest.fixture
 def auth_client(client):
-    # Créer un utilisateur de test
-    register_response = client.post(
-        "/auth/register",
-        json={
-            "email": "test@example.com",
-            "password": "TestPassword123!",
-        },
-    )
-    assert register_response.status_code == 201
+    # Chaque utilisateur possède son propre TestClient
+    with TestClient(app) as test_client:
+        register_response = test_client.post(
+            "/auth/register",
+            json={
+                "email": "test@example.com",
+                "password": "TestPassword123!",
+            },
+        )
+        assert register_response.status_code == 201
 
-    # Se connecter
-    login_response = client.post(
-        "/auth/login",
-        data={
-            "username": "test@example.com",
-            "password": "TestPassword123!",
-        },
-    )
-    assert login_response.status_code == 200
+        login_response = test_client.post(
+            "/auth/login",
+            data={
+                "username": "test@example.com",
+                "password": "TestPassword123!",
+            },
+        )
+        assert login_response.status_code == 200
 
-    token = login_response.json()["access_token"]
+        token = login_response.json()["access_token"]
 
-    # Ajouter automatiquement le token aux requêtes suivantes
-    client.headers.update({
-        "Authorization": f"Bearer {token}"
-    })
+        test_client.headers.update({
+            "Authorization": f"Bearer {token}"
+        })
 
-    return client
+        yield test_client
+
+
+@pytest.fixture
+def admin_client(client):
+    with TestClient(app) as test_client:
+        # Créer le compte administrateur
+        register_response = test_client.post(
+            "/auth/register",
+            json={
+                "email": "admin@example.com",
+                "password": "AdminPassword123!",
+            },
+        )
+        assert register_response.status_code == 201
+
+        # Modifier son rôle dans la base de test
+        from app.models.user import User
+
+        db_generator = app.dependency_overrides[get_db]()
+        db = next(db_generator)
+
+        try:
+            admin = db.query(User).filter(
+                User.email == "admin@example.com"
+            ).first()
+
+            admin.role = "admin"
+            db.commit()
+        finally:
+            try:
+                next(db_generator)
+            except StopIteration:
+                pass
+
+        # Connexion administrateur
+        login_response = test_client.post(
+            "/auth/login",
+            data={
+                "username": "admin@example.com",
+                "password": "AdminPassword123!",
+            },
+        )
+        assert login_response.status_code == 200
+
+        token = login_response.json()["access_token"]
+
+        test_client.headers.update({
+            "Authorization": f"Bearer {token}"
+        })
+
+        yield test_client

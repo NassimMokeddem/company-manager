@@ -8,7 +8,7 @@ from app.schemas.client import (
     ClientResponse
 )
 from app.services import client_service
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_admin
 
 
 router = APIRouter(
@@ -18,7 +18,12 @@ router = APIRouter(
 )
 
 
-@router.post("/", response_model=ClientResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=ClientResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
+)
 def create_client(client_data: ClientCreate, db: Session = Depends(get_db)):
     try:
         return client_service.create_client(db, client_data)
@@ -39,7 +44,7 @@ def get_client(client_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail=str(error))
 
 
-@router.put("/{client_id}", response_model=ClientResponse)
+@router.put("/{client_id}", response_model=ClientResponse, dependencies=[Depends(require_admin)],)
 def update_client(
     client_id: int,
     client_data: ClientUpdate,
@@ -53,7 +58,7 @@ def update_client(
         raise HTTPException(status_code=code, detail=message)
 
 
-@router.delete("/{client_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{client_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_admin)],)
 def delete_client(client_id: int, db: Session = Depends(get_db)):
     try:
         client_service.delete_client(db, client_id)

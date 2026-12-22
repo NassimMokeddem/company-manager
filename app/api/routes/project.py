@@ -8,7 +8,7 @@ from app.schemas.project import (
     ProjectResponse,
 )
 from app.services import project_service
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_admin
 
 
 router = APIRouter(
@@ -18,7 +18,12 @@ router = APIRouter(
 )
 
 
-@router.post("/", response_model=ProjectResponse, status_code=201)
+@router.post(
+    "/",
+    response_model=ProjectResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
+)
 def create_project(
     project_data: ProjectCreate,
     db: Session = Depends(get_db),
@@ -42,7 +47,11 @@ def get_project(
         raise HTTPException(status_code=404, detail=str(error))
 
 
-@router.patch("/{project_id}", response_model=ProjectResponse)
+@router.patch(
+    "/{project_id}",
+    response_model=ProjectResponse,
+    dependencies=[Depends(require_admin)],
+)
 def update_project(
     project_id: int,
     project_data: ProjectUpdate,
@@ -58,7 +67,11 @@ def update_project(
         raise HTTPException(status_code=code, detail=message)
 
 
-@router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{project_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_admin)],
+)
 def delete_project(
     project_id: int,
     db: Session = Depends(get_db),

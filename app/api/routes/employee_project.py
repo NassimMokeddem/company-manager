@@ -7,7 +7,7 @@ from app.schemas.employee_project import (
     EmployeeProjectResponse,
 )
 from app.services import employee_project_service
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_admin
 
 
 router = APIRouter(
@@ -20,6 +20,7 @@ router = APIRouter(
     "/projects/{project_id}/employees",
     response_model=EmployeeProjectResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
 )
 def create_assignment(
     project_id: int,
@@ -74,6 +75,7 @@ def get_employee_assignments(
 @router.delete(
     "/projects/{project_id}/employees/{employee_id}",
     status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_admin)],
 )
 def delete_assignment(
     project_id: int,

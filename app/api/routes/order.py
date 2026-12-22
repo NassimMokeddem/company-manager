@@ -8,7 +8,7 @@ from app.schemas.order import (
     OrderResponse
 )
 from app.services import order_service
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_admin
 
 
 router = APIRouter(
@@ -18,7 +18,12 @@ router = APIRouter(
 )
 
 
-@router.post("/", response_model=OrderResponse, status_code=201)
+@router.post(
+    "/",
+    response_model=OrderResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
+)
 def create_order(
     order_data: OrderCreate,
     db: Session = Depends(get_db),
@@ -56,7 +61,11 @@ def get_order(
         raise HTTPException(status_code=404, detail=str(error))
 
 
-@router.patch("/{order_id}", response_model=OrderResponse)
+@router.patch(
+    "/{order_id}",
+    response_model=OrderResponse,
+    dependencies=[Depends(require_admin)],
+)
 def update_order(
     order_id: int,
     order_data: OrderUpdate,
@@ -68,7 +77,11 @@ def update_order(
         raise HTTPException(status_code=404, detail=str(error))
 
 
-@router.delete("/{order_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{order_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_admin)],
+)
 def delete_order(
     order_id: int,
     db: Session = Depends(get_db),

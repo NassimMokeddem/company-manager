@@ -8,7 +8,7 @@ from app.schemas.employee import (
     EmployeeResponse,
 )
 from app.services import employee_service
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_admin
 
 
 router = APIRouter(
@@ -18,7 +18,7 @@ router = APIRouter(
 )
 
 
-@router.post("/", response_model=EmployeeResponse, status_code=201)
+@router.post("/", response_model=EmployeeResponse, status_code=201, dependencies=[Depends(require_admin)])
 def create_employee(
     employee_data: EmployeeCreate,
     db: Session = Depends(get_db),
@@ -45,7 +45,11 @@ def get_employee(
         raise HTTPException(status_code=404, detail=str(error))
 
 
-@router.patch("/{employee_id}", response_model=EmployeeResponse)
+@router.patch(
+    "/{employee_id}",
+    response_model=EmployeeResponse,
+    dependencies=[Depends(require_admin)],
+)
 def update_employee(
     employee_id: int,
     employee_data: EmployeeUpdate,
@@ -61,7 +65,11 @@ def update_employee(
         raise HTTPException(status_code=code, detail=message)
 
 
-@router.delete("/{employee_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{employee_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_admin)],
+)
 def delete_employee(
     employee_id: int,
     db: Session = Depends(get_db),

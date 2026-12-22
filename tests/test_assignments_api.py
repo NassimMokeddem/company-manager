@@ -1,6 +1,5 @@
-
-def create_test_employee(client):
-    response = client.post(
+def create_test_employee(auth_client):
+    response = auth_client.post(
         "/employees/",
         json={
             "name": "Alice Martin",
@@ -12,8 +11,8 @@ def create_test_employee(client):
     return response.json()["id"]
 
 
-def create_test_project(client):
-    response = client.post(
+def create_test_project(auth_client):
+    response = auth_client.post(
         "/projects/",
         json={
             "name": "Company Manager",
@@ -24,11 +23,11 @@ def create_test_project(client):
     return response.json()["id"]
 
 
-def create_test_assignment(client):
-    employee_id = create_test_employee(client)
-    project_id = create_test_project(client)
+def create_test_assignment(auth_client):
+    employee_id = create_test_employee(auth_client)
+    project_id = create_test_project(auth_client)
 
-    response = client.post(
+    response = auth_client.post(
         f"/projects/{project_id}/employees",
         json={
             "employee_id": employee_id,
@@ -40,11 +39,11 @@ def create_test_assignment(client):
     return employee_id, project_id
 
 
-def test_create_assignment(client):
-    employee_id = create_test_employee(client)
-    project_id = create_test_project(client)
+def test_create_assignment(auth_client):
+    employee_id = create_test_employee(auth_client)
+    project_id = create_test_project(auth_client)
 
-    response = client.post(
+    response = auth_client.post(
         f"/projects/{project_id}/employees",
         json={
             "employee_id": employee_id,
@@ -58,10 +57,10 @@ def test_create_assignment(client):
     assert response.json()["role"] == "Developer"
 
 
-def test_duplicate_assignment(client):
-    employee_id, project_id = create_test_assignment(client)
+def test_duplicate_assignment(auth_client):
+    employee_id, project_id = create_test_assignment(auth_client)
 
-    response = client.post(
+    response = auth_client.post(
         f"/projects/{project_id}/employees",
         json={
             "employee_id": employee_id,
@@ -72,10 +71,10 @@ def test_duplicate_assignment(client):
     assert response.status_code == 409
 
 
-def test_assignment_with_unknown_employee(client):
-    project_id = create_test_project(client)
+def test_assignment_with_unknown_employee(auth_client):
+    project_id = create_test_project(auth_client)
 
-    response = client.post(
+    response = auth_client.post(
         f"/projects/{project_id}/employees",
         json={
             "employee_id": 999,
@@ -86,10 +85,10 @@ def test_assignment_with_unknown_employee(client):
     assert response.status_code == 404
 
 
-def test_assignment_with_unknown_project(client):
-    employee_id = create_test_employee(client)
+def test_assignment_with_unknown_project(auth_client):
+    employee_id = create_test_employee(auth_client)
 
-    response = client.post(
+    response = auth_client.post(
         "/projects/999/employees",
         json={
             "employee_id": employee_id,
@@ -100,10 +99,10 @@ def test_assignment_with_unknown_project(client):
     assert response.status_code == 404
 
 
-def test_get_project_assignments(client):
-    employee_id, project_id = create_test_assignment(client)
+def test_get_project_assignments(auth_client):
+    employee_id, project_id = create_test_assignment(auth_client)
 
-    response = client.get(
+    response = auth_client.get(
         f"/projects/{project_id}/employees"
     )
 
@@ -112,10 +111,10 @@ def test_get_project_assignments(client):
     assert response.json()[0]["employee_id"] == employee_id
 
 
-def test_get_employee_assignments(client):
-    employee_id, project_id = create_test_assignment(client)
+def test_get_employee_assignments(auth_client):
+    employee_id, project_id = create_test_assignment(auth_client)
 
-    response = client.get(
+    response = auth_client.get(
         f"/employees/{employee_id}/projects"
     )
 
@@ -124,16 +123,16 @@ def test_get_employee_assignments(client):
     assert response.json()[0]["project_id"] == project_id
 
 
-def test_delete_assignment(client):
-    employee_id, project_id = create_test_assignment(client)
+def test_delete_assignment(auth_client):
+    employee_id, project_id = create_test_assignment(auth_client)
 
-    response = client.delete(
+    response = auth_client.delete(
         f"/projects/{project_id}/employees/{employee_id}"
     )
 
     assert response.status_code == 204
 
-    assignments = client.get(
+    assignments = auth_client.get(
         f"/projects/{project_id}/employees"
     )
 

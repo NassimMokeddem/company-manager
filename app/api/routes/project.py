@@ -8,9 +8,14 @@ from app.schemas.project import (
     ProjectResponse,
 )
 from app.services import project_service
+from app.dependencies import get_current_user
 
 
-router = APIRouter(prefix="/projects", tags=["Projects"])
+router = APIRouter(
+    prefix="/projects",
+    tags=["Projects"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.post("/", response_model=ProjectResponse, status_code=201)

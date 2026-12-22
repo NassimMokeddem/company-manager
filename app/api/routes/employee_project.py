@@ -7,9 +7,13 @@ from app.schemas.employee_project import (
     EmployeeProjectResponse,
 )
 from app.services import employee_project_service
+from app.dependencies import get_current_user
 
 
-router = APIRouter(tags=["Assignments"])
+router = APIRouter(
+    tags=["Assignments"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.post(

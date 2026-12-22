@@ -2,10 +2,20 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.schemas.client import ClientCreate, ClientUpdate, ClientResponse
+from app.schemas.client import (
+    ClientCreate, 
+    ClientUpdate, 
+    ClientResponse
+)
 from app.services import client_service
+from app.dependencies import get_current_user
 
-router = APIRouter(prefix="/clients", tags=["Clients"])
+
+router = APIRouter(
+    prefix="/clients",
+    tags=["Clients"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.post("/", response_model=ClientResponse, status_code=status.HTTP_201_CREATED)

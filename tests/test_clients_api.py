@@ -1,5 +1,5 @@
-def test_create_client(client):
-    response = client.post(
+def test_create_client(auth_client):
+    response = auth_client.post(
         "/clients/",
         json={"name": "Toto", "email": "toto@gmail.com"},
     )
@@ -9,18 +9,18 @@ def test_create_client(client):
     assert response.json()["email"] == "toto@gmail.com"
 
 
-def test_duplicate_email(client):
+def test_duplicate_email(auth_client):
     payload = {"name": "Toto", "email": "toto@gmail.com"}
 
-    first_response = client.post("/clients/", json=payload)
-    second_response = client.post("/clients/", json=payload)
+    first_response = auth_client.post("/clients/", json=payload)
+    second_response = auth_client.post("/clients/", json=payload)
 
     assert first_response.status_code == 201
     assert second_response.status_code == 409
 
 
-def test_invalid_email(client):
-    response = client.post(
+def test_invalid_email(auth_client):
+    response = auth_client.post(
         "/clients/",
         json={"name": "Toto", "email": "email-invalide"},
     )
@@ -28,32 +28,32 @@ def test_invalid_email(client):
     assert response.status_code == 422
 
 
-def test_get_clients(client):
-    client.post(
+def test_get_clients(auth_client):
+    auth_client.post(
         "/clients/",
         json={"name": "Toto", "email": "toto@gmail.com"},
     )
 
-    response = client.get("/clients/")
+    response = auth_client.get("/clients/")
 
     assert response.status_code == 200
     assert len(response.json()) == 1
 
 
-def test_get_unknown_client(client):
-    response = client.get("/clients/999")
+def test_get_unknown_client(auth_client):
+    response = auth_client.get("/clients/999")
 
     assert response.status_code == 404
 
 
-def test_update_client(client):
-    created = client.post(
+def test_update_client(auth_client):
+    created = auth_client.post(
         "/clients/",
         json={"name": "Toto", "email": "toto@gmail.com"},
     )
     client_id = created.json()["id"]
 
-    response = client.put(
+    response = auth_client.put(
         f"/clients/{client_id}",
         json={"name": "Toto Modifié"},
     )
@@ -62,14 +62,14 @@ def test_update_client(client):
     assert response.json()["name"] == "Toto Modifié"
 
 
-def test_delete_client(client):
-    created = client.post(
+def test_delete_client(auth_client):
+    created = auth_client.post(
         "/clients/",
         json={"name": "Toto", "email": "toto@gmail.com"},
     )
     client_id = created.json()["id"]
 
-    response = client.delete(f"/clients/{client_id}")
+    response = auth_client.delete(f"/clients/{client_id}")
 
     assert response.status_code == 204
-    assert client.get(f"/clients/{client_id}").status_code == 404
+    assert auth_client.get(f"/clients/{client_id}").status_code == 404

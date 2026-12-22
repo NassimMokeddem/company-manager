@@ -8,9 +8,14 @@ from app.schemas.employee import (
     EmployeeResponse,
 )
 from app.services import employee_service
+from app.dependencies import get_current_user
 
 
-router = APIRouter(prefix="/employees", tags=["Employees"])
+router = APIRouter(
+    prefix="/employees",
+    tags=["Employees"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.post("/", response_model=EmployeeResponse, status_code=201)

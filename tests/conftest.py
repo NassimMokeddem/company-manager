@@ -39,3 +39,35 @@ def client():
     app.dependency_overrides.clear()
     Base.metadata.drop_all(bind=test_engine)
     test_engine.dispose()
+
+
+@pytest.fixture
+def auth_client(client):
+    # Créer un utilisateur de test
+    register_response = client.post(
+        "/auth/register",
+        json={
+            "email": "test@example.com",
+            "password": "TestPassword123!",
+        },
+    )
+    assert register_response.status_code == 201
+
+    # Se connecter
+    login_response = client.post(
+        "/auth/login",
+        data={
+            "username": "test@example.com",
+            "password": "TestPassword123!",
+        },
+    )
+    assert login_response.status_code == 200
+
+    token = login_response.json()["access_token"]
+
+    # Ajouter automatiquement le token aux requêtes suivantes
+    client.headers.update({
+        "Authorization": f"Bearer {token}"
+    })
+
+    return client

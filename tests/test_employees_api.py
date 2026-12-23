@@ -84,3 +84,60 @@ def test_delete_employee(admin_client):
 
     assert response.status_code == 204
     assert admin_client.get(f"/employees/{employee_id}").status_code == 404
+
+
+def test_create_employee_with_phone(admin_client):
+    response = admin_client.post(
+        "/employees/",
+        json={
+            "name": "Jean Dupont",
+            "email": "jean@example.com",
+            "job_title": "Backend Developer",
+            "phone": "+33612345678",
+        },
+    )
+
+    assert response.status_code == 201
+    data = response.json()
+
+    assert data["name"] == "Jean Dupont"
+    assert data["phone"] == "+33612345678"
+
+
+def test_create_employee_without_phone(admin_client):
+    response = admin_client.post(
+        "/employees/",
+        json={
+            "name": "Marie Martin",
+            "email": "marie@example.com",
+            "job_title": "Project Manager",
+        },
+    )
+
+    assert response.status_code == 201
+    data = response.json()
+
+    assert data["name"] == "Marie Martin"
+    assert data["phone"] is None
+
+
+def test_update_employee_phone(admin_client):
+    create_response = admin_client.post(
+        "/employees/",
+        json={
+            "name": "Paul Bernard",
+            "email": "paul@example.com",
+            "job_title": "Developer",
+            "phone": "+33611111111",
+        },
+    )
+
+    employee_id = create_response.json()["id"]
+
+    response = admin_client.patch(
+        f"/employees/{employee_id}",
+        json={"phone": "+33622222222"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["phone"] == "+33622222222"

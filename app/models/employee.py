@@ -23,3 +23,7 @@ class Employee(Base):
         back_populates="employee",
         cascade="all, delete-orphan"
     )
+    phone: Mapped[str | None] = mapped_column(
+        String(30),
+        nullable=True,
+    )

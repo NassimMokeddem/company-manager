@@ -117,3 +117,19 @@ def test_get_projects_rejects_negative_skip(auth_client):
     response = auth_client.get("/projects/?skip=-1")
 
     assert response.status_code == 422
+
+
+def test_update_project_with_invalid_status_returns_422(admin_client):
+    created = admin_client.post(
+        "/projects/",
+        json={"name": "Projet A"},
+    )
+
+    project_id = created.json()["id"]
+
+    response = admin_client.patch(
+        f"/projects/{project_id}",
+        json={"status": "cancelled"},
+    )
+
+    assert response.status_code == 422

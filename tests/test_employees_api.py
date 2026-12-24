@@ -188,3 +188,32 @@ def test_get_employees_rejects_negative_skip(auth_client):
     response = auth_client.get("/employees/?skip=-1")
 
     assert response.status_code == 422
+
+
+def test_update_employee_with_duplicate_email_returns_409(admin_client):
+    first = admin_client.post(
+        "/employees/",
+        json={
+            "name": "Alice Martin",
+            "email": "alice@example.com",
+            "job_title": "Developer",
+        },
+    )
+
+    second = admin_client.post(
+        "/employees/",
+        json={
+            "name": "Bob Martin",
+            "email": "bob@example.com",
+            "job_title": "Developer",
+        },
+    )
+
+    employee_id = second.json()["id"]
+
+    response = admin_client.patch(
+        f"/employees/{employee_id}",
+        json={"email": "alice@example.com"},
+    )
+
+    assert response.status_code == 409

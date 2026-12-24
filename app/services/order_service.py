@@ -15,8 +15,16 @@ def create_order(db: Session, order_data: OrderCreate):
     return order_repository.create_order(db, order_data)
 
 
-def get_orders(db: Session):
-    return order_repository.get_orders(db)
+def get_orders(
+    db: Session,
+    skip: int = 0,
+    limit: int = 10,
+):
+    return order_repository.get_orders(
+        db,
+        skip=skip,
+        limit=limit,
+    )
 
 
 def get_order(db: Session, order_id: int):

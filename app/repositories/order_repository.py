@@ -13,8 +13,17 @@ def create_order(db: Session, order_data: OrderCreate):
     return order
 
 
-def get_orders(db: Session):
-    statement = select(Order).order_by(Order.id)
+def get_orders(
+    db: Session,
+    skip: int = 0,
+    limit: int = 10,
+):
+    statement = (
+        select(Order)
+        .order_by(Order.id)
+        .offset(skip)
+        .limit(limit)
+    )
     return db.scalars(statement).all()
 
 

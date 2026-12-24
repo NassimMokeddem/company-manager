@@ -72,3 +72,48 @@ def test_delete_project(admin_client):
 
     assert response.status_code == 204
     assert admin_client.get(f"/projects/{project_id}").status_code == 404
+
+
+def test_get_projects_with_limit(admin_client):
+    for i in range(3):
+        admin_client.post(
+            "/projects/",
+            json={
+                "name": f"Project {i}",
+                "description": "Test project",
+            },
+        )
+
+    response = admin_client.get("/projects/?limit=2")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+
+def test_get_projects_with_skip(admin_client):
+    for i in range(3):
+        admin_client.post(
+            "/projects/",
+            json={
+                "name": f"Project {i}",
+                "description": "Test project",
+            },
+        )
+
+    response = admin_client.get("/projects/?skip=1&limit=2")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+    assert response.json()[0]["name"] == "Project 1"
+
+
+def test_get_projects_rejects_invalid_limit(auth_client):
+    response = auth_client.get("/projects/?limit=200")
+
+    assert response.status_code == 422
+
+
+def test_get_projects_rejects_negative_skip(auth_client):
+    response = auth_client.get("/projects/?skip=-1")
+
+    assert response.status_code == 422

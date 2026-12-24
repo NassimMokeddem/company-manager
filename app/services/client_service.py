@@ -15,8 +15,16 @@ def create_client(db: Session, client_data: ClientCreate):
     return client_repository.create_client(db, client_data)
 
 
-def get_clients(db: Session):
-    return client_repository.get_clients(db)
+def get_clients(
+    db: Session,
+    skip: int = 0,
+    limit: int = 10,
+):
+    return client_repository.get_clients(
+        db,
+        skip=skip,
+        limit=limit,
+    )
 
 
 def get_client(db: Session, client_id: int):

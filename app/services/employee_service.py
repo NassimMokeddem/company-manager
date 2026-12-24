@@ -15,8 +15,16 @@ def create_employee(db: Session, employee_data: EmployeeCreate):
     return employee_repository.create_employee(db, employee_data)
 
 
-def get_employees(db: Session):
-    return employee_repository.get_employees(db)
+def get_employees(
+    db: Session,
+    skip: int = 0,
+    limit: int = 10,
+):
+    return employee_repository.get_employees(
+        db,
+        skip=skip,
+        limit=limit,
+    )
 
 
 def get_employee(db: Session, employee_id: int):

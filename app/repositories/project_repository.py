@@ -13,8 +13,17 @@ def create_project(db: Session, project_data: ProjectCreate):
     return project
 
 
-def get_projects(db: Session):
-    statement = select(Project).order_by(Project.id)
+def get_projects(
+    db: Session,
+    skip: int = 0,
+    limit: int = 10,
+):
+    statement = (
+        select(Project)
+        .order_by(Project.id)
+        .offset(skip)
+        .limit(limit)
+    )
     return db.scalars(statement).all()
 
 

@@ -101,3 +101,68 @@ def test_delete_order(admin_client):
 
     assert response.status_code == 204
     assert admin_client.get(f"/orders/{order_id}").status_code == 404
+
+
+def test_get_orders_with_limit(admin_client):
+    client_response = admin_client.post(
+        "/clients/",
+        json={
+            "name": "Test Client",
+            "email": "testclient@example.com",
+        },
+    )
+
+    client_id = client_response.json()["id"]
+
+    for i in range(3):
+        admin_client.post(
+            "/orders/",
+            json={
+                "amount": 100 + i,
+                "client_id": client_id,
+            },
+        )
+
+    response = admin_client.get("/orders/?limit=2")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+
+def test_get_orders_with_skip(admin_client):
+    client_response = admin_client.post(
+        "/clients/",
+        json={
+            "name": "Test Client",
+            "email": "testclient@example.com",
+        },
+    )
+
+    client_id = client_response.json()["id"]
+
+    for i in range(3):
+        admin_client.post(
+            "/orders/",
+            json={
+                "amount": 100 + i,
+                "client_id": client_id,
+            },
+        )
+
+    response = admin_client.get("/orders/?skip=1&limit=2")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+    assert float(response.json()[0]["amount"]) == 101.0
+
+
+def test_get_orders_rejects_invalid_limit(auth_client):
+    response = auth_client.get("/orders/?limit=200")
+
+    assert response.status_code == 422
+
+
+def test_get_orders_rejects_negative_skip(auth_client):
+    response = auth_client.get("/orders/?skip=-1")
+
+    assert response.status_code == 422

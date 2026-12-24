@@ -15,8 +15,18 @@ def create_client(db: Session, client_data: ClientCreate):
     return client
 
 
-def get_clients(db: Session):
-    statement = select(Client).order_by(Client.id)
+def get_clients(
+    db: Session,
+    skip: int = 0,
+    limit: int = 10,
+):
+    statement = (
+        select(Client)
+        .order_by(Client.id)
+        .offset(skip)
+        .limit(limit)
+    )
+
     return db.scalars(statement).all()
 
 

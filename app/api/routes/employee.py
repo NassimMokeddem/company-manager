@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -30,8 +30,16 @@ def create_employee(
 
 
 @router.get("/", response_model=list[EmployeeResponse])
-def get_employees(db: Session = Depends(get_db)):
-    return employee_service.get_employees(db)
+def read_employees(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=10, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    return employee_service.get_employees(
+        db,
+        skip=skip,
+        limit=limit,
+    )
 
 
 @router.get("/{employee_id}", response_model=EmployeeResponse)

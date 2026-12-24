@@ -13,8 +13,17 @@ def create_employee(db: Session, employee_data: EmployeeCreate):
     return employee
 
 
-def get_employees(db: Session):
-    statement = select(Employee).order_by(Employee.id)
+def get_employees(
+    db: Session,
+    skip: int = 0,
+    limit: int = 10,
+):
+    statement = (
+        select(Employee)
+        .order_by(Employee.id)
+        .offset(skip)
+        .limit(limit)
+    )
     return db.scalars(statement).all()
 
 

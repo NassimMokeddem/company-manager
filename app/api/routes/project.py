@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -32,8 +32,16 @@ def create_project(
 
 
 @router.get("/", response_model=list[ProjectResponse])
-def get_projects(db: Session = Depends(get_db)):
-    return project_service.get_projects(db)
+def read_projects(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=10, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    return project_service.get_projects(
+        db,
+        skip=skip,
+        limit=limit,
+    )
 
 
 @router.get("/{project_id}", response_model=ProjectResponse)

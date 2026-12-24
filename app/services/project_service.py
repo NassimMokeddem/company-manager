@@ -16,8 +16,16 @@ def create_project(db: Session, project_data: ProjectCreate):
     return project_repository.create_project(db, project_data)
 
 
-def get_projects(db: Session):
-    return project_repository.get_projects(db)
+def get_projects(
+    db: Session,
+    skip: int = 0,
+    limit: int = 10,
+):
+    return project_repository.get_projects(
+        db,
+        skip=skip,
+        limit=limit,
+    )
 
 
 def get_project(db: Session, project_id: int):

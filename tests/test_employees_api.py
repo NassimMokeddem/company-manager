@@ -141,3 +141,50 @@ def test_update_employee_phone(admin_client):
 
     assert response.status_code == 200
     assert response.json()["phone"] == "+33622222222"
+
+
+def test_get_employees_with_limit(admin_client):
+    for i in range(3):
+        admin_client.post(
+            "/employees/",
+            json={
+                "name": f"Employee {i}",
+                "email": f"employee{i}@example.com",
+                "job_title": "Developer",
+            },
+        )
+
+    response = admin_client.get("/employees/?limit=2")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+
+def test_get_employees_with_skip(admin_client):
+    for i in range(3):
+        admin_client.post(
+            "/employees/",
+            json={
+                "name": f"Employee {i}",
+                "email": f"employee{i}@example.com",
+                "job_title": "Developer",
+            },
+        )
+
+    response = admin_client.get("/employees/?skip=1&limit=2")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+    assert response.json()[0]["name"] == "Employee 1"
+
+
+def test_get_employees_rejects_invalid_limit(auth_client):
+    response = auth_client.get("/employees/?limit=200")
+
+    assert response.status_code == 422
+
+
+def test_get_employees_rejects_negative_skip(auth_client):
+    response = auth_client.get("/employees/?skip=-1")
+
+    assert response.status_code == 422
